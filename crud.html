@@ -1,0 +1,175 @@
+html_content = '''
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Testador de API - Todos</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: #f5f5f5;
+            color: #333;
+        }
+        h1 {
+            color: #2c3e50;
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        .endpoint {
+            background: white;
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+        .method {
+            display: inline-block;
+            padding: 5px 10px;
+            border-radius: 3px;
+            color: white;
+            font-weight: bold;
+            margin-right: 10px;
+        }
+        .get { background-color: #3498db; }
+        .post { background-color: #2ecc71; }
+        .put { background-color: #f39c12; }
+        .delete { background-color: #e74c3c; }
+        .url {
+            font-family: monospace;
+            background-color: #f8f9fa;
+            padding: 10px;
+            border-radius: 4px;
+            display: block;
+            margin: 10px 0;
+            word-break: break-word;
+        }
+        button {
+            background-color: #3498db;
+            color: white;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 4px;
+            cursor: pointer;
+            margin-right: 10px;
+        }
+        button:hover {
+            background-color: #2980b9;
+        }
+        input, select {
+            width: 100%;
+            padding: 10px;
+            margin: 10px 0;
+            border-radius: 4px;
+            border: 1px solid #ddd;
+            font-family: monospace;
+        }
+        .response {
+            background-color: #2c3e50;
+            color: white;
+            padding: 15px;
+            border-radius: 4px;
+            margin-top: 10px;
+            white-space: pre-wrap;
+            font-family: monospace;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+    </style>
+</head>
+<body>
+    <h1>Testador de API - Todos</h1>
+
+    <div class="endpoint">
+        <span class="method get">GET</span>
+        <strong>Listar todos os todos</strong>
+        <div class="url">http://127.0.0.1:3001/todos</div>
+        <button onclick="testEndpoint('GET', 'http://127.0.0.1:3001/todos', null, 'response-1')">Testar Endpoint</button>
+        <div class="response" id="response-1"></div>
+    </div>
+
+    <div class="endpoint">
+        <span class="method post">POST</span>
+        <strong>Criar novo todo</strong>
+        <div class="url">http://127.0.0.1:3001/todos</div>
+        <div>
+            <label for="postTitle">Título:</label>
+            <input type="text" id="postTitle" placeholder="Digite o título">
+            <label for="postCompleted">Concluído:</label>
+            <select id="postCompleted">
+                <option value="false">Não</option>
+                <option value="true">Sim</option>
+            </select>
+        </div>
+        <button onclick="submitFixedData('POST', 'http://127.0.0.1:3001/todos', 'response-2', 'postTitle', 'postCompleted')">Testar Endpoint</button>
+        <div class="response" id="response-2"></div>
+    </div>
+
+    <div class="endpoint">
+        <span class="method put">PUT</span>
+        <strong>Atualizar um todo</strong>
+        <div class="url">http://127.0.0.1:3001/todos/&lt;id&gt;</div>
+        <div>
+            <input type="number" id="putId" placeholder="ID do todo" style="width: 100px;">
+            <label for="putTitle">Título:</label>
+            <input type="text" id="putTitle" placeholder="Digite o título">
+            <label for="putCompleted">Concluído:</label>
+            <select id="putCompleted">
+                <option value="false">Não</option>
+                <option value="true">Sim</option>
+            </select>
+        </div>
+        <button onclick="submitFixedData('PUT', `http://127.0.0.1:3001/todos/${document.getElementById('putId').value}`, 'response-3', 'putTitle', 'putCompleted')">Testar Endpoint</button>
+        <div class="response" id="response-3"></div>
+    </div>
+
+    <div class="endpoint">
+        <span class="method delete">DELETE</span>
+        <strong>Deletar um todo</strong>
+        <div class="url">http://127.0.0.1:3001/todos/&lt;id&gt;</div>
+        <div>
+            <input type="number" id="deleteId" placeholder="ID do todo" style="width: 100px;">
+        </div>
+        <button onclick="testEndpoint('DELETE', `http://127.0.0.1:3001/todos/${document.getElementById('deleteId').value}`, null, 'response-4')">Testar Endpoint</button>
+        <div class="response" id="response-4"></div>
+    </div>
+
+    <script>
+        async function testEndpoint(method, url, data = null, responseId) {
+            const responseElement = document.getElementById(responseId);
+            responseElement.innerHTML = "Carregando...";
+            try {
+                const options = {
+                    method: method,
+                    headers: {
+                        'Content-Type': 'application/json'
+                    }
+                };
+                if (data && (method === 'POST' || method === 'PUT')) {
+                    options.body = data;
+                }
+                const response = await fetch(url, options);
+                let responseData;
+                if (response.status === 204) {
+                    responseData = "Deletado com sucesso!";
+                } else {
+                    responseData = await response.json();
+                }
+                responseElement.innerHTML = JSON.stringify(responseData, null, 2);
+            } catch (error) {
+                responseElement.innerHTML = `Erro: ${error.message}`;
+            }
+        }
+
+        function submitFixedData(method, url, responseId, titleId, completedId) {
+            const title = document.getElementById(titleId).value;
+            const completed = document.getElementById(completedId).value === "true";
+            const data = JSON.stringify({ title: title, completed: completed });
+            testEndpoint(method, url, data, responseId);
+        }
+    </script>
+</body>
+</html>
